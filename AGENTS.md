@@ -54,7 +54,7 @@ lines, since JSON escaping can expand serialized front matter.
 
 ## Inherited prohibitions that bite here
 
-- No `.github/workflows/*` — CI is an Argo WorkflowTemplate in `iad-ci`.
+- No `.github/workflows/*` — CI is Argo Workflows on the ardenone-cluster `ci` lane (namespace `ci`, shared templates under `declarative-config/k8s/ardenone-cluster/ci/`, triggers via `argo-events/ci-generic-sensor.yml` / `https://webhooks-ardenone-cluster.ardenone.com/ci-push`). iad-ci is retired (2026-12-08). `twill-ci` is `ci-move-list.md` row 60: not ported to ardenone-cluster, tracked by `declarat-33d4f455`.
 - No `kind: Job` / `kind: CronJob` — a Deployment with an internal loop if this ever runs in-cluster.
 - No `:latest` or bare-SHA image tags; pin a semver from `containers/<name>/VERSION`.
 - Never force-push. Push only to Forgejo `origin`.

@@ -109,8 +109,8 @@ successfully` 10,930 times into every worker prompt.
   **MUST** be re-measurable by re-running that detector.
 - A lesson **MUST NOT** change its state from `draft` to `accepted` without a human action.
 - If TWILL is ever deployed to a cluster it **MUST** be a Deployment with an internal scheduling
-  loop; `kind: Job` and `kind: CronJob` are forbidden org-wide. CI **MUST** be an Argo
-  WorkflowTemplate in `iad-ci`; `.github/workflows/*` is forbidden org-wide.
+  loop; `kind: Job` and `kind: CronJob` are forbidden org-wide. CI **MUST** be Argo
+  Workflows on the ardenone-cluster `ci` lane (iad-ci retired 2026-12-08); `.github/workflows/*` is forbidden org-wide.
 - **Forbidden dependencies/patterns:** no reads of the archive's derived index or its materialized
   episodes; no network calls
   except the local `claude` CLI invocation in the Explain step for legacy commands; the separate
@@ -1226,7 +1226,7 @@ for autonomous create/experiment/apply/validate/invalidate. It is not an implici
   configured wrongly on a machine nobody is watching.
 - Idempotency property test green.
 - `twill doctor` exits 0 on the developer's own machine state before release.
-- CI runs as an Argo WorkflowTemplate in `iad-ci` (`twill-ci`); GitHub Actions are forbidden org-wide.
+- CI runs on Argo Workflows, the ardenone-cluster `ci` lane (`twill-ci` was on iad-ci, now retired; move-list row 60, not ported, tracked by `declarat-33d4f455`); GitHub Actions are forbidden org-wide.
 
 ## 11. Security & Threat Model
 
