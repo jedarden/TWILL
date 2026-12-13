@@ -429,6 +429,40 @@ def _read_window(
                 (start, end),
             ),
         )
+        # Phase 9 autonomy detectors replay source-linked assessments rather
+        # than observation rows. Keep the replay isolated from the live
+        # database while carrying the tables needed by their joins.
+        for table in (
+            "interaction",
+            "execution_episode",
+            "autonomy_assessment",
+            "autonomy_adjudication",
+        ):
+            autonomy_columns = tuple(
+                (str(row[1]), str(row[2] or "TEXT"))
+                for row in source.execute(f"PRAGMA table_info({table})")
+            )
+            if not autonomy_columns:
+                continue
+            autonomy_names = ", ".join(
+                '"' + name.replace('"', '""') + '"'
+                for name, _ in autonomy_columns
+            )
+            autonomy_declarations = ", ".join(
+                '"' + name.replace('"', '""') + '" ' + declaration
+                for name, declaration in autonomy_columns
+            )
+            memory.execute(f"CREATE TABLE {table} ({autonomy_declarations})")
+            where = " WHERE assessed_at >= ?" if table == "autonomy_assessment" else ""
+            parameters = (start,) if where else ()
+            memory.executemany(
+                f"INSERT INTO {table} ({autonomy_names}) VALUES "
+                f"({', '.join('?' for _ in autonomy_columns)})",
+                source.execute(
+                    f"SELECT {autonomy_names} FROM {table}{where}",
+                    parameters,
+                ),
+            )
         rule_columns = tuple(
             (str(row[1]), str(row[2] or "TEXT"))
             for row in source.execute("PRAGMA table_info(rule_doc)")

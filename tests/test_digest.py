@@ -842,6 +842,57 @@ class ReplayEvidenceTableTests(DigestStateCase):
         # leak would have counted this week's rows here.
         self.assertEqual(list(windows[0].clusters), [])
 
+    def test_autonomy_replay_carries_phase9_join_tables(self):
+        stamp = IN_WEEK.isoformat()
+        session_key = "autonomy-session"
+        episode_id = "autonomy-episode"
+        self.connection.execute(
+            "CREATE TABLE session(session_key TEXT PRIMARY KEY, session_id TEXT NOT NULL, "
+            "source_path TEXT NOT NULL UNIQUE, source_kind TEXT NOT NULL, ingested_at TEXT NOT NULL)"
+        )
+        self.connection.execute(
+            "INSERT INTO session(session_key, session_id, source_path, source_kind, ingested_at) "
+            "VALUES (?, ?, 'fixture', 'codex', ?)",
+            (session_key, session_key, stamp),
+        )
+        self.connection.execute(
+            "INSERT INTO interaction(session_key, session_id, contract_version, "
+            "source, source_path, source_line, ordinal, ts_utc, ts_local, actor, origin) "
+            "VALUES (?, ?, 'twill-interaction/v1', 'codex', 'fixture', 1, 0, ?, ?, "
+            "'user', 'human_request')",
+            (session_key, session_key, stamp, stamp),
+        )
+        self.connection.execute(
+            "INSERT INTO execution_episode VALUES (?, ?, 'twill-execution-episode/v1', "
+            "'fixture-input', 0, 0, NULL, 'Build report', 'build:report', "
+            "'authorized', 'known', 'unknown', 'active', 0)",
+            (episode_id, session_key),
+        )
+        self.connection.execute(
+            "INSERT INTO autonomy_assessment VALUES (?, ?, ?, 'D-12', 2, "
+            "'autonomy-analyzer/v1', 'fixture-input', 'fixture-evidence', "
+            "'autonomy:D-12:build:report', 'supported', 'fixture', '[]', '[]', '[]', "
+            "'captured', ?)",
+            ("autonomy-candidate", episode_id, session_key, stamp),
+        )
+        self.connection.commit()
+
+        report = self.build(registry=twill_detectors.AUTONOMY_DETECTORS)
+
+        statuses = {
+            detector.detector_id: (detector.current_status, detector.current_error)
+            for detector in report.detectors
+        }
+        self.assertTrue(all(status == ("ok", None) for status in statuses.values()))
+        self.assertEqual(
+            next(
+                detector.current_clusters
+                for detector in report.detectors
+                if detector.detector_id == "D-12"
+            ),
+            1,
+        )
+
 
 class CrossHostDigestTests(DigestStateCase):
     def add_host_tables(self):
