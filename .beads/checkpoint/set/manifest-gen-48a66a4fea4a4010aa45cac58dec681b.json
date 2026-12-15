@@ -7,11 +7,11 @@
     "shard_split": 98304,
     "shard_target": 32768
   },
-  "created_at": "2026-12-15T12:17:46.702138743Z",
-  "event_count": 2774,
+  "created_at": "2026-12-15T14:23:33.515096124Z",
+  "event_count": 2776,
   "format": "checkpoint-set-v2",
   "issue_count": 249,
-  "max_local_ingestion_sequence": 2774,
+  "max_local_ingestion_sequence": 2776,
   "profile": "native-v1",
   "receipt_count": 0,
   "redaction_record_count": 7,
@@ -467,13 +467,13 @@
       "sha256": "fb573aa1a48b02114c8c517504f3413f3d5499a9fa84f9a3d247bd674d32ece8"
     },
     {
-      "byte_length": 42441,
+      "byte_length": 42522,
       "class": "issue",
       "has_oversize_records": false,
-      "path": "set/shard/13f14cdc7e0e637f14ecef541044f49d16e57e5109b53d7154e6894012820eb4.jsonl",
+      "path": "set/shard/291d68918b1a2766e69c97c5179ca7d09e20a6b871dde9337adb96534f2d53f6.jsonl",
       "prefix": "twill-3",
       "record_count": 12,
-      "sha256": "13f14cdc7e0e637f14ecef541044f49d16e57e5109b53d7154e6894012820eb4"
+      "sha256": "291d68918b1a2766e69c97c5179ca7d09e20a6b871dde9337adb96534f2d53f6"
     },
     {
       "byte_length": 60750,
@@ -737,11 +737,11 @@
       "sha256": "6f9ab8590352602331854b90375df144a0446e988ec6883d825c1dc87d7dcc6b"
     }
   ],
-  "snapshot_sequence": 2774,
+  "snapshot_sequence": 2776,
   "store_uuid": "98634c70-4ebc-6a68-844d-b8c1b881a129",
   "tail": {
-    "byte_length": 40574,
-    "event_count": 103,
+    "byte_length": 41250,
+    "event_count": 105,
     "has_oversize_records": false,
     "origin_range": {
       "first": [
@@ -750,15 +750,15 @@
       ],
       "last": [
         "98634c70-4ebc-6a68-844d-b8c1b881a129",
-        2774
+        2776
       ]
     },
-    "path": "set/seg/72d3f790a149d81e9c26d8de6228fafa50221d6f926630797dec48cb0e7de6c5.jsonl",
+    "path": "set/seg/c07b4ea2828fd860ca1e06f5c4b7a31d52dbf04b6d40f8a2885158500e19f0d0.jsonl",
     "sequence_range": [
       2672,
-      2774
+      2776
     ],
-    "sha256": "72d3f790a149d81e9c26d8de6228fafa50221d6f926630797dec48cb0e7de6c5"
+    "sha256": "c07b4ea2828fd860ca1e06f5c4b7a31d52dbf04b6d40f8a2885158500e19f0d0"
   },
-  "total_record_count": 3183
+  "total_record_count": 3185
 }
