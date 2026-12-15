@@ -253,6 +253,8 @@ class ArchiveFeedTests(unittest.TestCase):
             self.client.fail = {failed_key}
             result = self.run_cycle()
             self.assertEqual(result["errors"].get("RemoteReadFailure"), 1)
+            self.assertEqual(sum(result["remote_causes"].values()), 1)
+            self.assertTrue(all(c.isidentifier() for c in result["remote_causes"]))
             self.assertEqual(path.read_bytes(), CLAUDE)
             self.assertNotIn("Do not propagate", json.dumps(result))
             self.assertEqual(result["status"], "attention")

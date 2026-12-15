@@ -66,7 +66,17 @@ class UnsupportedArtifact(UnknownCompleteness):
 
 
 class RemoteReadFailure(FeedError):
-    pass
+    """Remote read failed; ``cause`` is the client exception class name only."""
+
+    def __init__(self, cause=None):
+        super().__init__()
+        self.cause = cause if isinstance(cause, str) and cause.isidentifier() else None
+
+
+def _note_cause(report, error):
+    cause = getattr(error, "cause", None)
+    if cause:
+        report.setdefault("remote_causes", Counter())[cause] += 1
 
 
 def _integer(value, minimum=0):
@@ -203,8 +213,8 @@ def _get(client, policy, key, budget, limit):
     budget.check()
     try:
         response = client.get_object(Bucket=policy["bucket"], Key=key)
-    except Exception:
-        raise RemoteReadFailure() from None
+    except Exception as error:
+        raise RemoteReadFailure(type(error).__name__) from None
     body = response.get("Body")
     if body is None:
         raise RemoteReadFailure()
@@ -909,8 +919,8 @@ def _scan(connection, client, policy, budget, report):
             args["ContinuationToken"] = token
         try:
             response = client.list_objects_v2(**args)
-        except Exception:
-            raise RemoteReadFailure() from None
+        except Exception as error:
+            raise RemoteReadFailure(type(error).__name__) from None
         report["pages"] += 1
         items = response.get("Contents", [])
         if not isinstance(items, list) or len(items) > args["MaxKeys"]:
@@ -987,6 +997,7 @@ def _materialize(connection, client, policy, rows, group, budget, report):
                 manifest = {"_error": "UnknownCompleteness"}
             except FeedError as error:
                 report["errors"][type(error).__name__] += 1
+                _note_cause(report, error)
                 _set(connection, "scan_failed", "1")
                 manifest = {"_error": type(error).__name__}
             connection.execute("UPDATE refs SET manifest=? WHERE key=?", (json.dumps(manifest), key))
@@ -1073,7 +1084,8 @@ def _process(connection, client, policy, budget, report):
         except UnknownCompleteness:
             _count_unknown(policy, report, group[0])
             _withdraw(connection, policy, group[0], report)
-        except RemoteReadFailure:
+        except RemoteReadFailure as error:
+            _note_cause(report, error)
             # A failed manifest GET was counted during inventory. Its unknown
             # group must preserve an existing feed without counting it twice.
             if (not any(m and m.get("_error") == "RemoteReadFailure" for _, m in rows)
@@ -1226,6 +1238,7 @@ def run(policy, client=None):
         report["budget_exhausted"] = True
     except FeedError as error:
         report["errors"][type(error).__name__] += 1
+        _note_cause(report, error)
     except Exception:
         report["errors"]["SetupFailure"] += 1
     finally:

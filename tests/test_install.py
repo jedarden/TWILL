@@ -91,7 +91,10 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(link.resolve(), ROOT / 'scripts/export-archive-transcripts.py')
         self.assertTrue(os.access(link, os.X_OK))
         policy = self.home / '.config/twill/archive-feed.json'
-        self.assertFalse(json.loads(policy.read_text())['enabled'])
+        installed = json.loads(policy.read_text())
+        self.assertFalse(installed['enabled'])
+        self.assertEqual(installed['endpoint_url'], 'https://armor-ardenone-cluster-ts.ardenone.com:8444')
+        self.assertEqual(installed['bucket'], 'armor-v2')
         self.assertEqual(policy.stat().st_mode & 0o777, 0o600)
         for unit_name in ('twill-discover.service', 'twill-discover.timer',
                           'twill-archive-feed.service', 'twill-archive-feed.timer'):
